@@ -5,12 +5,24 @@ const loadLesson = () => {
     .then((data) => displayLesson(data.data)); // Calling function displayLesson
 };
 
+// Remove Active function
+const removeActive = () => {
+  const allLessonBtn = document.querySelectorAll(".lesson-btn");
+  allLessonBtn.forEach((btn) => {
+    btn.classList.remove("active");
+  });
+};
 // level Word load Section
 const loadLevelWord = (id) => {
   const url = `https://openapi.programming-hero.com/api/level/${id}`;
   fetch(url)
     .then((res) => res.json())
-    .then((data) => displayWord(data.data));
+    .then((data) => {
+      displayWord(data.data);
+      removeActive(); //For remove all active class
+      const clickedLessonBtn = document.getElementById(`lesson-btn-${id}`);
+      clickedLessonBtn.classList.add("active"); // For add active class
+    });
 };
 
 // Word card
@@ -24,10 +36,10 @@ const displayWord = (words) => {
         class="empty-message text-center p-10 space-y-5 col-span-full"
       >
         <img class="mx-auto" src="./assets/alert-error.png" alt="" />
-        <p class="font-bangla">
+        <p class="font-bangla font-medium">
           এই Lesson এ এখনো কোন Vocabulary যুক্ত করা হয়নি।
         </p>
-        <h2 class="text-3xl font-bold">নেক্সট Lesson এ যান</h2>
+        <h2 class=" text-2xl md:text-3xl font-bold">নেক্সট Lesson এ যান</h2>
       </div>
 `;
     return;
@@ -61,7 +73,7 @@ const displayLesson = (lessons) => {
   for (let lesson of lessons) {
     const btnDiv = document.createElement("div");
     btnDiv.innerHTML = `
-    <button onclick = "loadLevelWord(${lesson.level_no})" class="btn btn-outline btn-primary"><i class="fa-solid fa-book-open"></i> lesson- ${lesson.level_no}</button>
+    <button id="lesson-btn-${lesson.level_no}" onclick = "loadLevelWord(${lesson.level_no})" class="btn btn-outline btn-primary lesson-btn"><i class="fa-solid fa-book-open"></i> lesson- ${lesson.level_no}</button>
     `;
     lessonContainer.append(btnDiv);
   }
